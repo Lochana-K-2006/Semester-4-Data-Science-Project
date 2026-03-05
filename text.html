@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Text Emotion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Text Emotion Detection</h1>
+
+  <textarea id="text" rows="5" placeholder="Paste WhatsApp message..."></textarea><br>
+  <button onclick="analyze()">Analyze</button>
+  <button onclick="clearText()">Clear</button>
+
+  <div class="result" id="result"></div>
+  <div class="quote" id="quote"></div>
+
+<script>
+const quotes = {
+  Happy:"Keep smiling ", Sad:"This too shall pass ",
+  Neutral:"Balance is power"
+};
+
+async function analyze(){
+  const t = text.value.trim();
+  if(!t) return alert("Enter text");
+
+  const r = await fetch("/predict_text",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:t})
+  });
+  const d = await r.json();
+
+  result.innerHTML = `Emotion: <b>${d.emotion}</b> ${d.emoji}`;
+  quote.innerText = quotes[d.emotion] || "";
+}
+
+function clearText(){
+  text.value=""; result.innerHTML=""; quote.innerText="";
+}
+</script>
+</body>
+</html>

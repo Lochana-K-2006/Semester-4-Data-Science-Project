@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Webcam Emotion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+      margin-top: 40px;
+    }
+
+    .camera-box, .capture-box {
+      text-align: center;
+    }
+
+    video, canvas {
+      width: 320px;
+      height: 240px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      background: black;
+    }
+
+    .buttons {
+      margin-top: 15px;
+    }
+
+    button {
+      margin: 5px;
+      padding: 8px 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1 style="text-align:center;">🎥 Webcam Emotion Detection</h1>
+
+  <div class="container">
+
+  <!-- Live -->
+    <div class="camera-box">
+      <h3>Live Camera</h3>
+      <video id="video" autoplay playsinline></video>
+
+      <div class="buttons">
+        <button onclick="startCamera()">Start Camera</button>
+        <button onclick="captureImage()">Capture</button>
+        <button onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Captured Preview -->
+    <div class="capture-box">
+      <h3>Captured Image</h3>
+      <canvas id="canvas"></canvas>
+
+      <div class="buttons">
+        <button onclick="predictEmotion()">Generate Emoji</button>
+      </div>
+
+      <div class="result" id="result"></div>
+      <div class="quote" id="quote"></div>
+    </div>
+
+  </div>
+
+<script>
+const quotes = {
+  Angry: "Breathe, let it go",
+  Disgust: "Let go of negativity",
+  Fear: "Courage beats fear",
+  Happy: "Keep smiling",
+  Neutral: "Balance is power",
+  Sad: "This too shall pass",
+  Surprise: "Life is exciting "
+};
+
+let video = document.getElementById("video");
+let canvas = document.getElementById("canvas");
+let stream = null;
+let imageCaptured = false;
+
+/* Start Camera */
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 320, height: 240 }
+    });
+    video.srcObject = stream;
+  } catch {
+    alert("Unable to access camera");
+  }
+}
+
+/* Capture only (no prediction) */
+function captureImage() {
+  if (!video.srcObject) {
+    alert("Start camera first");
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  imageCaptured = true;
+}
+
+/*Generate Emoji */
+async function predictEmotion() {
+  if (!imageCaptured) {
+    alert("Capture an image first");
+    return;
+  }
+
+  const blob = await new Promise(resolve =>
+    canvas.toBlob(resolve, "image/png")
+  );
+
+  const formData = new FormData();
+  formData.append("file", blob, "webcam.png");
+
+  const res = await fetch("/predict", {
+    method: "POST",
+    body: formData
+  });
+
+  const d = await res.json();
+
+  result.innerHTML =
+    `Emotion: <b>${d.emotion}</b> ${d.emoji}<br>
+     Confidence: <b>${d.confidence}%</b>`;
+
+  quote.innerText = quotes[d.emotion] || "";
+}
+
+/* Clear */
+function clearAll() {
+  imageCaptured = false;
+  result.innerHTML = "";
+  quote.innerText = "";
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Image Emotion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <h1>📸 Image Emotion Detection</h1>
+
+  <div class="section">
+    <input type="file" id="imageInput" accept="image/*">
+    <br><br>
+    <button onclick="uploadImage()">Detect Emotion</button>
+    <button onclick="clearResult()">Clear</button>
+
+    <div class="result" id="result"></div>
+    <div class="quote" id="quote"></div>
+  </div>
+
+<script>
+const quotes = {
+  Angry: "Breathe, let it go — peace feels better 😌",
+  Disgust: "Let go of negativity 🌿",
+  Fear: "Courage beats fear 💪",
+  Happy: "Keep smiling 😄",
+  Neutral: "Balance is power ⚖️",
+  Sad: "This too shall pass ☀️",
+  Surprise: "Life is exciting 🎉"
+};
+
+async function uploadImage() {
+  const fileInput = document.getElementById("imageInput");
+  if (!fileInput.files.length) {
+    alert("Please upload an image");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const res = await fetch("/predict", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+
+  document.getElementById("result").innerHTML =
+    `Emotion: <b>${data.emotion}</b> ${data.emoji}
+     <br>Confidence: <b>${data.confidence}%</b>`;
+
+  document.getElementById("quote").innerText = quotes[data.emotion];
+}
+
+function clearResult() {
+  document.getElementById("imageInput").value = "";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("quote").innerText = "";
+}
+</script>
+</body>
+</html>

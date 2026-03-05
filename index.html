@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Emotion Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+      max-width: 700px;
+      margin: 50px auto;
+    }
+
+    .card {
+      padding: 40px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 15px;
+      cursor: pointer;
+      background: #f5f5f5;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      background: #e3f2fd;
+    }
+  </style>
+</head>
+
+<body>
+  <h1 style="text-align:center;">🎭 Emotion Detection Dashboard</h1>
+
+  <div class="grid">
+    <div class="card" onclick="location.href='/image'">
+       Upload Image
+    </div>
+
+    <div class="card" onclick="location.href='/webcam'">
+       Webcam
+    </div>
+
+    <div class="card" onclick="location.href='/text'">
+       Text Emotion
+    </div>
+
+</div>
+</body>
+</html>
